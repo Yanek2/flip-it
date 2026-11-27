@@ -1,0 +1,13 @@
+Flipper Zero protobuf definitions, vendored verbatim.
+
+Source : https://github.com/flipperdevices/flipperzero-protobuf
+Commit : 1c84fa48919cbb71d1cc65236fc0ee36740e24c6
+Tag    : 0.25
+License: GPL-3.0 (part of the Flipper Zero firmware project)
+
+These .proto files are the authoritative definition of the Flipper RPC
+"PB.Main" wire format. They are compiled at dev time by transport/gen-proto.mjs
+into the pinned JSON descriptor ../vendor/flipper-proto.json, which is what the
+shipped page loads at runtime (no build step, no CDN).
+
+To regenerate after bumping the pin:  npm run gen:proto

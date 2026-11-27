@@ -1,0 +1,15 @@
+{
+  "name": "flip-it-web-image-prep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dev tooling for the 'flip it' phone-browser tag tool. The SHIPPED page (index.html) loads only the pinned, vendored assets under vendor/ and needs no build step; these devDependencies exist solely to (re)generate vendor/flipper-proto.json and to run the transport self-test.",
+  "type": "module",
+  "scripts": {
+    "gen:proto": "node transport/gen-proto.mjs",
+    "test": "node transport/rpc.selftest.mjs"
+  },
+  "devDependencies": {
+    "protobufjs": "7.4.0",
+    "protobufjs-cli": "1.1.3"
+  }
+}
