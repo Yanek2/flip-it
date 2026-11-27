@@ -33,7 +33,7 @@
 #include "nfc/tagtinker_nfc.h"
 
 #define TAGTINKER_TAG          "TagTinker"
-#define TAGTINKER_DISPLAY_NAME "TagTinker"
+#define TAGTINKER_DISPLAY_NAME "flip it"
 #define TAGTINKER_VERSION      "2.1"
 #define TAGTINKER_BC_LEN   17
 #define TAGTINKER_HEX_LEN  64

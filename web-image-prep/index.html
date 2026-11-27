@@ -1008,9 +1008,9 @@ window.addEventListener("resize", scheduleRender);
 
 <!-- Transport glue: barcode scan + send-to-Flipper over USB / Bluetooth. -->
 <script type="module">
-import { openUsb, usbSupported } from "./transport/usb.js";
-import { openBle, bleSupported } from "./transport/ble.js";
-import { buildMainType, FlipperRpc, dropJob } from "./transport/rpc.js";
+import { openUsb, usbSupported } from "./transport/usb.js?v=3";
+import { openBle, bleSupported } from "./transport/ble.js?v=3";
+import { buildMainType, FlipperRpc, dropJob } from "./transport/rpc.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const bc = $("barcode"), bcHint = $("bc-hint"), pageEl = $("page");
@@ -1114,43 +1114,85 @@ function onScanned(text) {
   stopScan();
 }
 
-async function startScan() {
-  overlay.hidden = false;
-  scanMsg.textContent = "Starting camera…";
+/* Photo-based scan: the Scan button opens the phone's camera app, the picture
+   taken is analysed (native BarcodeDetector first, ZXing as fallback, several
+   scales/rotations) and the barcode is dropped into the barcode field. */
+const scanPhoto = document.createElement("input");
+scanPhoto.type = "file"; scanPhoto.accept = "image/*"; scanPhoto.setAttribute("capture", "environment");
+scanPhoto.style.display = "none"; document.body.appendChild(scanPhoto);
+const scanBtn = $("scan"), scanHint = $("bc-hint");
+const HINT_DEFAULT = scanHint ? scanHint.textContent : "";
+function scanStatus(t) { if (scanHint) scanHint.textContent = t; }
+
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("could not open photo")); };
+    img.src = url;
+  });
+}
+function toCanvas(img, maxSide, rot) {
+  const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const c = document.createElement("canvas");
+  c.width = rot ? h : w; c.height = rot ? w : h;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  if (rot) { g.translate(c.width, 0); g.rotate(Math.PI / 2); }
+  g.drawImage(img, 0, 0, w, h);
+  return c;
+}
+function pickCode(list) {
+  const t = list.map((x) => String(x || "").trim()).filter(Boolean);
+  return t.find((x) => x.length === 17) || t[0] || "";
+}
+async function decodeCanvas(c) {
+  if ("BarcodeDetector" in window) {
+    try {
+      const codes = await new window.BarcodeDetector().detect(c);
+      const hit = pickCode((codes || []).map((x) => x.rawValue));
+      if (hit) return hit;
+    } catch { /* fall through to ZXing */ }
+  }
+  if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+    try {
+      const hints = new Map([[window.ZXing.DecodeHintType.TRY_HARDER, true]]);
+      const reader = new window.ZXing.BrowserMultiFormatReader(hints);
+      const res = await reader.decodeFromImageUrl(c.toDataURL("image/png"));
+      const t = res && (res.getText ? res.getText() : res.text);
+      if (t) return String(t);
+    } catch { /* not found at this scale/rotation */ }
+  }
+  return "";
+}
+async function scanFromPhoto(file) {
+  scanStatus("Reading barcode from photo…");
   try {
-    if ("BarcodeDetector" in window) {
-      const detector = new window.BarcodeDetector();
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
-      video.srcObject = stream;
-      await video.play();
-      scanMsg.textContent = "Point the camera at the tag's barcode…";
-      scanning = true;
-      const tick = async () => {
-        if (!scanning) return;
-        try {
-          const codes = await detector.detect(video);
-          if (codes && codes.length) return onScanned(codes[0].rawValue);
-        } catch { /* transient */ }
-        scanRAF = requestAnimationFrame(tick);
-      };
-      tick();
-    } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
-      zxingReader = new window.ZXing.BrowserMultiFormatReader();
-      scanMsg.textContent = "Point the camera at the tag's barcode…";
-      const result = await zxingReader.decodeOnceFromConstraints(
-        { video: { facingMode: { ideal: "environment" } } }, video);
-      onScanned(result.getText ? result.getText() : result.text);
-    } else {
-      scanMsg.textContent = "No barcode scanner in this browser — type it instead.";
-      setTimeout(stopScan, 1800);
+    const img = await loadImg(file);
+    for (const side of [1600, 1000, 2400]) {
+      for (const rot of [false, true]) {
+        const code = await decodeCanvas(toCanvas(img, side, rot));
+        if (code) {
+          bc.value = code.trim().slice(0, 17); refresh();
+          scanStatus(code.trim().length === 17
+            ? "Barcode read: " + bc.value
+            : "Read “" + code.trim() + "” — expected 17 characters, check it.");
+          return;
+        }
+      }
     }
+    scanStatus("Couldn't read a barcode in that photo — retake it closer and sharp, or type it in.");
   } catch (e) {
-    scanMsg.textContent = "Camera error: " + ((e && e.message) || e);
-    setTimeout(stopScan, 2200);
+    scanStatus("Scan error: " + ((e && e.message) || e));
   }
 }
-$("scan").addEventListener("click", startScan);
-$("scan-close").addEventListener("click", stopScan);
+scanBtn.addEventListener("click", () => { scanPhoto.value = ""; scanPhoto.click(); });
+scanPhoto.addEventListener("change", () => {
+  const f = scanPhoto.files && scanPhoto.files[0];
+  if (f) scanFromPhoto(f);
+});
+if ($("scan-close")) $("scan-close").addEventListener("click", stopScan);
 </script>
 
 </body>

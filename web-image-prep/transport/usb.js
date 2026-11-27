@@ -10,7 +10,7 @@
  * The Flipper boots into its CLI, so over USB we must send the CLI line
  * `start_rpc_session\r` to switch into RPC mode before speaking protobuf.
  */
-import { serial as serialPolyfill } from "./web-serial-polyfill-1.0.15.js";
+import { serial as serialPolyfill } from "../vendor/web-serial-polyfill-1.0.15.js?v=3";
 
 const FLIPPER_USB = { usbVendorId: 0x0483, usbProductId: 0x5740 };
 

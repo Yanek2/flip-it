@@ -514,7 +514,7 @@ static void about_draw_cb(Canvas* canvas, void* _model) {
             canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignTop, model->target_name);
             canvas_draw_str_aligned(canvas, 64, 46, AlignCenter, AlignTop, "Point at tag & press OK");
         } else {
-            canvas_draw_str_aligned(canvas, 64, 19, AlignCenter, AlignTop, "1. Open TagTinker app");
+            canvas_draw_str_aligned(canvas, 64, 19, AlignCenter, AlignTop, "1. Open flip it app");
             canvas_draw_str_aligned(canvas, 64, 29, AlignCenter, AlignTop, "2. Connect to Flipper");
             canvas_draw_str_aligned(canvas, 64, 39, AlignCenter, AlignTop, "3. Select & send image");
             canvas_draw_str_aligned(canvas, 64, 52, AlignCenter, AlignTop, model->status_text);
