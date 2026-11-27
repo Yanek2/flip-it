@@ -849,6 +849,19 @@ bool tagtinker_consume_job_file(TagTinkerApp* app, const char* job_path) {
             if(target_index >= 0) {
                 snprintf(app->live_last_barcode, sizeof(app->live_last_barcode), "%s", barcode);
                 tagtinker_select_target(app, (uint8_t)target_index);
+                /* Like the original "Set Image" flow: send at the TAG's own glass
+                 * size, not whatever size the phone page was set to. The
+                 * transmitter rescales the BMP to this size, so a mismatched
+                 * profile on the phone (e.g. 320x192 for a 152x152 tag) no
+                 * longer produces an image the tag silently ignores. */
+                if(tagtinker_target_supports_graphics(&app->targets[target_index])) {
+                    uint16_t tw = 0U, th = 0U;
+                    tagtinker_profile_glass_size(&app->targets[target_index].profile, &tw, &th);
+                    if(tw > 0U && th > 0U) {
+                        width = tw;
+                        height = th;
+                    }
+                }
                 app->img_page = (uint8_t)page;
                 app->draw_x = 0U;
                 app->draw_y = 0U;

@@ -1174,7 +1174,7 @@ async function scanFromPhoto(file) {
       for (const rot of [false, true]) {
         const code = await decodeCanvas(toCanvas(img, side, rot));
         if (code) {
-          bc.value = code.trim().slice(0, 17); refresh();
+          bc.value = code.trim().slice(0, 17); syncProfileFromBarcode(); refresh();
           scanStatus(code.trim().length === 17
             ? "Barcode read: " + bc.value
             : "Read “" + code.trim() + "” — expected 17 characters, check it.");
@@ -1187,6 +1187,19 @@ async function scanFromPhoto(file) {
     scanStatus("Scan error: " + ((e && e.message) || e));
   }
 }
+/* Pick the tag profile (size/colour) from the barcode's type code (digits 13-16)
+   so the image is prepared for the right tag. */
+function syncProfileFromBarcode() {
+  const v = bc.value.trim();
+  if (v.length !== 17) return;
+  const code = parseInt(v.slice(12, 16), 10);
+  const i = PROFILES.findIndex((p) => p.code === code);
+  if (i < 0) return;
+  if (filter && filter.value) { filter.value = ""; rebuildProfileList(); }
+  profileSel.value = String(i);
+  profileSel.dispatchEvent(new Event("change"));
+}
+bc.addEventListener("input", syncProfileFromBarcode);
 scanBtn.addEventListener("click", () => { scanPhoto.value = ""; scanPhoto.click(); });
 scanPhoto.addEventListener("change", () => {
   const f = scanPhoto.files && scanPhoto.files[0];
