@@ -26,7 +26,7 @@ One ASCII line, optional trailing newline, max 511 bytes:
     <barcode>|<width>|<height>|<page>|/ext/apps_data/flip_it/inbox/image.bmp
 
 - `barcode`: 17-char tag barcode (identifies the tag; PLID derived from it).
-- `width`, `height`: pixels (decimal). `page`: tag image page, normally `0`.
+- `width`, `height`: pixels (decimal). `page`: tag image page, normally `1` (the standard image page; a `0` is treated as `1` by the Flipper).
 - last field: absolute path of the payload; always the inbox `image.bmp`.
 
 (This is the existing web-job line format, parsed by the same code.)
@@ -48,6 +48,6 @@ drops the held image). On OK the image is also copied to
 `dropped/live_<barcode>.bmp` so it appears under *Saved tags -> Saved images*,
 then flashed via the normal Transmit path, then `image.bmp` is deleted and the
 screen shows `Flashed <barcode>` or `Error: <reason>`, and the app keeps
-listening until Back is pressed. A newer `job.txt` replaces a held job.
+listening until Back is pressed. After flashing, the screen offers **OK = flip again** (re-sends the same image to the same tag) or **Done**. A newer `job.txt` replaces a held job.
 `job.txt` without `image.bmp`, or an unparsable line, is deleted and reported
 as an error. The manual SD-card route is unchanged.

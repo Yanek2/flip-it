@@ -17,7 +17,10 @@
 
 static void live_show(TagTinkerApp* app, const char* header, const char* text);
 static uint8_t live_tick_count = 0;
-static bool live_armed = false; /* a job is held, waiting for the OK press */
+static bool live_armed = false;  /* a new job is held, waiting for the OK press */
+static bool live_replay = false; /* showing "flipped" with a flip-again button */
+static bool live_have_last = false;
+static TagTinkerImageTxJob live_last_job; /* last flashed job, for flip again */
 
 static void live_button_cb(GuiButtonType type, InputType input_type, void* ctx) {
     TagTinkerApp* app = ctx;
@@ -41,6 +44,38 @@ static void live_show_armed(TagTinkerApp* app) {
     widget_add_button_element(app->widget, GuiButtonTypeCenter, "Flip", live_button_cb, app);
     view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewWidget);
     live_armed = true;
+    live_replay = false;
+}
+
+/* After a flip: show the result and let the user flip the same image again. */
+static void live_show_replay(TagTinkerApp* app) {
+    widget_reset(app->widget);
+    widget_add_string_element(
+        app->widget,
+        64,
+        4,
+        AlignCenter,
+        AlignTop,
+        FontPrimary,
+        app->live_last_ok ? "Flipped!" : "Send failed");
+    widget_add_string_element(
+        app->widget, 64, 22, AlignCenter, AlignTop, FontSecondary, app->live_last_barcode);
+    widget_add_string_element(
+        app->widget, 64, 36, AlignCenter, AlignTop, FontSecondary, "OK = flip again");
+    widget_add_button_element(app->widget, GuiButtonTypeLeft, "Done", live_button_cb, app);
+    widget_add_button_element(app->widget, GuiButtonTypeCenter, "Again", live_button_cb, app);
+    view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewWidget);
+    live_replay = true;
+    live_armed = false;
+}
+
+static void live_done(TagTinkerApp* app) {
+    live_replay = false;
+    live_have_last = false;
+    app->live_last_valid = false;
+    widget_reset(app->widget);
+    live_show(app, "Live receive", "Waiting for image...\nBack = exit");
+    view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewPopup);
 }
 
 static void live_discard(TagTinkerApp* app) {
@@ -79,6 +114,7 @@ void tagtinker_scene_live_receive_on_enter(void* context) {
     TagTinkerApp* app = context;
     app->live_mode = false;
     live_armed = false;
+    live_replay = false;
     live_tick_count = 0;
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
@@ -86,8 +122,12 @@ void tagtinker_scene_live_receive_on_enter(void* context) {
     storage_common_mkdir(storage, LIVE_INBOX_DIR);
     furi_record_close(RECORD_STORAGE);
 
-    live_show_idle(app);
-    view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewPopup);
+    if(live_have_last && app->live_last_valid) {
+        live_show_replay(app); /* just flipped: offer "flip again" */
+    } else {
+        live_show_idle(app);
+        view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewPopup);
+    }
 }
 
 bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent event) {
@@ -106,12 +146,35 @@ bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent even
                 storage_common_copy(storage, LIVE_IMAGE_PATH, dst);
                 furi_record_close(RECORD_STORAGE);
             }
+            /* Remember the job, pointing at the saved copy, so it can be flipped again. */
+            memcpy(&live_last_job, &app->image_tx_job, sizeof(live_last_job));
+            {
+                char dst2[96];
+                snprintf(
+                    dst2, sizeof(dst2), APP_DATA_PATH("dropped/live_%s.bmp"), app->live_last_barcode);
+                strncpy(live_last_job.image_path, dst2, TAGTINKER_IMAGE_PATH_LEN);
+                live_last_job.image_path[TAGTINKER_IMAGE_PATH_LEN] = '\0';
+            }
+            live_have_last = true;
+            app->live_mode = true;
+            scene_manager_next_scene(app->scene_manager, TagTinkerSceneTransmit);
+            return true;
+        }
+        if(event.event == LIVE_EVENT_FLIP && live_replay && live_have_last) {
+            /* Flip again: same image, same tag, straight away. */
+            live_replay = false;
+            memcpy(&app->image_tx_job, &live_last_job, sizeof(live_last_job));
+            app->tx_spam = false;
             app->live_mode = true;
             scene_manager_next_scene(app->scene_manager, TagTinkerSceneTransmit);
             return true;
         }
         if(event.event == LIVE_EVENT_DISCARD && live_armed) {
             live_discard(app);
+            return true;
+        }
+        if(event.event == LIVE_EVENT_DISCARD && live_replay) {
+            live_done(app);
             return true;
         }
         return false;
@@ -122,6 +185,11 @@ bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent even
             live_discard(app);
             return true;
         }
+        if(live_replay) { /* Back on the flip-again screen = Done, stay here */
+            live_done(app);
+            return true;
+        }
+        live_have_last = false;
         app->live_last_valid = false;
         app->live_mode = false;
         return false; /* default: pop back to the main menu */
@@ -168,6 +236,7 @@ bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent even
 void tagtinker_scene_live_receive_on_exit(void* context) {
     TagTinkerApp* app = context;
     live_armed = false;
+    live_replay = false;
     widget_reset(app->widget);
     popup_reset(app->popup);
 }

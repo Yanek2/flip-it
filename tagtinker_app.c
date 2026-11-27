@@ -842,6 +842,9 @@ bool tagtinker_consume_job_file(TagTinkerApp* app, const char* job_path) {
                 &height,
                 &page,
                 image_path) == 5) {
+            /* TagTinker's image flow uses page 1 as the standard image page;
+             * a page of 0 (old web default) did not display on real tags. */
+            if(page == 0U) page = 1U;
             int8_t target_index = tagtinker_ensure_target(app, barcode);
             if(target_index >= 0) {
                 snprintf(app->live_last_barcode, sizeof(app->live_last_barcode), "%s", barcode);
