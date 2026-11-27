@@ -1,6 +1,6 @@
 App(
-    appid="tagtinker",
-    name="TagTinker",
+    appid="flip_it",
+    name="flip it",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="tagtinker_app_main",
     requires=["gui", "notification", "dialogs", "storage", "bt", "nfc", "expansion"],
@@ -8,7 +8,7 @@ App(
     fap_icon="tagtinker_10px.png",
     fap_category="Infrared",
     fap_author="i12bp8",
-    fap_description="Educational ESL study tool for owned hardware",
+    fap_description="flip it - phone-to-Flipper ESL image tool (fork of TagTinker)",
     fap_version="2.1",
     sources=[
         "tagtinker_app.c",

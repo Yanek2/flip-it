@@ -1,3 +1,11 @@
+# flip it
+
+Phone-to-Flipper tool for IR electronic shelf labels: scan a tag's barcode and send an image to it straight from your phone's browser — no SD card.
+
+**This is a fork of [TagTinker](https://github.com/i12bp8/TagTinker) by i12bp8, licensed under GPL-3.0.** flip it adds a live browser-to-Flipper transport (Web Serial / Web Bluetooth) on top of TagTinker's ESL image pipeline and IR engine. Original TagTinker README and credits below.
+
+---
+
 # TagTinker V2.1
 
 <p align="center">
