@@ -1008,9 +1008,9 @@ window.addEventListener("resize", scheduleRender);
 
 <!-- Transport glue: barcode scan + send-to-Flipper over USB / Bluetooth. -->
 <script type="module">
-import { openUsb, usbSupported } from "./transport/usb.js?v=3";
-import { openBle, bleSupported } from "./transport/ble.js?v=3";
-import { buildMainType, FlipperRpc, dropJob } from "./transport/rpc.js?v=3";
+import { openUsb, usbSupported } from "./transport/usb.js?v=4";
+import { openBle, bleSupported } from "./transport/ble.js?v=4";
+import { buildMainType, FlipperRpc, dropJob } from "./transport/rpc.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const bc = $("barcode"), bcHint = $("bc-hint"), pageEl = $("page");
