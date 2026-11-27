@@ -979,9 +979,8 @@ int32_t tagtinker_app_main(void* p) {
 
     if(web_job_ready) {
         scene_manager_next_scene(app->scene_manager, TagTinkerSceneTransmit);
-    } else if(app->show_startup_warning) {
-        scene_manager_next_scene(app->scene_manager, TagTinkerSceneWarning);
     } else {
+        /* flip it: no startup caution screens, straight to the menu. */
         scene_manager_next_scene(app->scene_manager, TagTinkerSceneMainMenu);
     }
 

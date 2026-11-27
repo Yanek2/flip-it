@@ -41,7 +41,13 @@ the previous one is gone.
 
 ## Flipper behaviour
 Polls every ~250 ms (`storage_common_stat`). On `job.txt`: reads and deletes
-it, flashes `image.bmp` via the normal Transmit path, deletes `image.bmp`,
-then shows `Flashed <barcode>` or `Error: <reason>` and keeps listening until
-Back is pressed. `job.txt` without `image.bmp`, or an unparsable line, is
-deleted and reported as an error. The manual SD-card route is unchanged.
+it, then **holds** the job: the Flipper vibrates and shows
+`Image received <barcode>`, and nothing is transmitted yet. The user aims the
+Flipper at the tag and presses **OK** to flash it (**Back** or **Discard**
+drops the held image). On OK the image is also copied to
+`dropped/live_<barcode>.bmp` so it appears under *Saved tags -> Saved images*,
+then flashed via the normal Transmit path, then `image.bmp` is deleted and the
+screen shows `Flashed <barcode>` or `Error: <reason>`, and the app keeps
+listening until Back is pressed. A newer `job.txt` replaces a held job.
+`job.txt` without `image.bmp`, or an unparsable line, is deleted and reported
+as an error. The manual SD-card route is unchanged.

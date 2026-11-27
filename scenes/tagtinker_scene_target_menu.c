@@ -18,7 +18,7 @@ void tagtinker_scene_target_menu_on_enter(void* ctx) {
     TagTinkerApp* app = ctx;
 
     submenu_reset(app->submenu);
-    submenu_set_header(app->submenu, "Targeted Payloads");
+    submenu_set_header(app->submenu, "Saved tags");
 
     /* Add new target */
     submenu_add_item(app->submenu, "+ Scan NFC", TargetMenuScanNfc, target_menu_cb, app);

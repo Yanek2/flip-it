@@ -1,6 +1,7 @@
 /*
- * flip it: Live receive scene. Polls the fixed inbox (see PROTOCOL.md) and
- * flashes a job as soon as the final-named trigger file appears.
+ * flip it: Live receive scene. Polls the fixed inbox (see PROTOCOL.md). When a
+ * job arrives it is HELD: the Flipper shows "Received <barcode>" and only
+ * flashes the tag when the user presses OK. Back discards the held image.
  */
 
 #include "../tagtinker_app.h"
@@ -11,7 +12,47 @@
 #define LIVE_IMAGE_PATH  APP_DATA_PATH("inbox/image.bmp")
 #define LIVE_POLL_TICKS  5U /* scene tick is 50 ms -> poll every 250 ms */
 
+#define LIVE_EVENT_FLIP    0xF11B0001U
+#define LIVE_EVENT_DISCARD 0xF11B0002U
+
+static void live_show(TagTinkerApp* app, const char* header, const char* text);
 static uint8_t live_tick_count = 0;
+static bool live_armed = false; /* a job is held, waiting for the OK press */
+
+static void live_button_cb(GuiButtonType type, InputType input_type, void* ctx) {
+    TagTinkerApp* app = ctx;
+    if(input_type != InputTypeShort) return;
+    if(type == GuiButtonTypeCenter) {
+        view_dispatcher_send_custom_event(app->view_dispatcher, LIVE_EVENT_FLIP);
+    } else if(type == GuiButtonTypeLeft) {
+        view_dispatcher_send_custom_event(app->view_dispatcher, LIVE_EVENT_DISCARD);
+    }
+}
+
+static void live_show_armed(TagTinkerApp* app) {
+    widget_reset(app->widget);
+    widget_add_string_element(
+        app->widget, 64, 4, AlignCenter, AlignTop, FontPrimary, "Image received");
+    widget_add_string_element(
+        app->widget, 64, 22, AlignCenter, AlignTop, FontSecondary, app->live_last_barcode);
+    widget_add_string_element(
+        app->widget, 64, 36, AlignCenter, AlignTop, FontSecondary, "Aim at tag, press OK");
+    widget_add_button_element(app->widget, GuiButtonTypeLeft, "Discard", live_button_cb, app);
+    widget_add_button_element(app->widget, GuiButtonTypeCenter, "Flip", live_button_cb, app);
+    view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewWidget);
+    live_armed = true;
+}
+
+static void live_discard(TagTinkerApp* app) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    storage_common_remove(storage, LIVE_IMAGE_PATH);
+    furi_record_close(RECORD_STORAGE);
+    live_armed = false;
+    app->live_last_valid = false;
+    widget_reset(app->widget);
+    live_show(app, "Live receive", "Discarded.\nWaiting for image...");
+    view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewPopup);
+}
 
 static void live_show(TagTinkerApp* app, const char* header, const char* text) {
     popup_reset(app->popup);
@@ -37,6 +78,7 @@ static void live_show_idle(TagTinkerApp* app) {
 void tagtinker_scene_live_receive_on_enter(void* context) {
     TagTinkerApp* app = context;
     app->live_mode = false;
+    live_armed = false;
     live_tick_count = 0;
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
@@ -51,7 +93,35 @@ void tagtinker_scene_live_receive_on_enter(void* context) {
 bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent event) {
     TagTinkerApp* app = context;
 
+    if(event.type == SceneManagerEventTypeCustom) {
+        if(event.event == LIVE_EVENT_FLIP && live_armed) {
+            live_armed = false;
+            /* Keep a copy so it shows up under Saved tags -> Saved images. */
+            {
+                char dst[96];
+                snprintf(
+                    dst, sizeof(dst), APP_DATA_PATH("dropped/live_%s.bmp"), app->live_last_barcode);
+                Storage* storage = furi_record_open(RECORD_STORAGE);
+                storage_common_mkdir(storage, APP_DATA_PATH("dropped"));
+                storage_common_copy(storage, LIVE_IMAGE_PATH, dst);
+                furi_record_close(RECORD_STORAGE);
+            }
+            app->live_mode = true;
+            scene_manager_next_scene(app->scene_manager, TagTinkerSceneTransmit);
+            return true;
+        }
+        if(event.event == LIVE_EVENT_DISCARD && live_armed) {
+            live_discard(app);
+            return true;
+        }
+        return false;
+    }
+
     if(event.type == SceneManagerEventTypeBack) {
+        if(live_armed) { /* Back while a job is held = discard it, stay here */
+            live_discard(app);
+            return true;
+        }
         app->live_last_valid = false;
         app->live_mode = false;
         return false; /* default: pop back to the main menu */
@@ -80,8 +150,9 @@ bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent even
     }
 
     if(tagtinker_consume_job_file(app, LIVE_JOB_PATH)) {
-        app->live_mode = true;
-        scene_manager_next_scene(app->scene_manager, TagTinkerSceneTransmit);
+        /* Hold it: do NOT transmit until the user presses OK on the Flipper. */
+        notification_message(app->notifications, &sequence_single_vibro);
+        live_show_armed(app);
     } else {
         storage = furi_record_open(RECORD_STORAGE);
         storage_common_remove(storage, LIVE_IMAGE_PATH);
@@ -96,5 +167,7 @@ bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent even
 
 void tagtinker_scene_live_receive_on_exit(void* context) {
     TagTinkerApp* app = context;
+    live_armed = false;
+    widget_reset(app->widget);
     popup_reset(app->popup);
 }

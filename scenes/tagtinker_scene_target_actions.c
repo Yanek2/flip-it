@@ -90,14 +90,12 @@ void tagtinker_scene_target_actions_on_enter(void* ctx) {
         "%s",
         (target && target->name[0]) ? target->name : "Target");
     submenu_set_header(app->submenu, header);
-    submenu_add_item(app->submenu, "Show Tag Info", TagTinkerTargetDetails, target_actions_cb, app);
-    submenu_add_item(app->submenu, "Rename Tag", TagTinkerTargetRename, target_actions_cb, app);
-
     if(allow_graphics) {
-        submenu_add_item(app->submenu, "Set Text", TagTinkerTargetPushText, target_actions_cb, app);
-        submenu_add_item(app->submenu, "Set Image", TagTinkerTargetPushSyncedImage, target_actions_cb, app);
-        submenu_add_item(app->submenu, "WiFi Plugins", TagTinkerTargetWifiPlugins, target_actions_cb, app);
+        submenu_add_item(
+            app->submenu, "Saved images", TagTinkerTargetPushSyncedImage, target_actions_cb, app);
     }
+    submenu_add_item(app->submenu, "Tag info", TagTinkerTargetDetails, target_actions_cb, app);
+    submenu_add_item(app->submenu, "Rename tag", TagTinkerTargetRename, target_actions_cb, app);
 
     /* An unknown type has no table profile; let the user give it a size so the
      * graphics actions above become usable. Shown whether or not a size is set,
@@ -107,8 +105,7 @@ void tagtinker_scene_target_actions_on_enter(void* ctx) {
             app->submenu, "Set Custom Size", TagTinkerTargetCustomSize, target_actions_cb, app);
     }
 
-    submenu_add_item(app->submenu, "LED Test", TagTinkerTargetPingFlash, target_actions_cb, app);
-    submenu_add_item(app->submenu, "Delete Tag", TagTinkerTargetDeleteTag, target_actions_cb, app);
+    submenu_add_item(app->submenu, "Delete tag", TagTinkerTargetDeleteTag, target_actions_cb, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, TagTinkerViewSubmenu);
 }

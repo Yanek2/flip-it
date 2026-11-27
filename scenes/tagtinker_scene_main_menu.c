@@ -21,13 +21,10 @@ void tagtinker_scene_main_menu_on_enter(void* ctx) {
     TagTinkerApp* app = ctx;
 
     submenu_reset(app->submenu);
-    submenu_set_header(app->submenu, TAGTINKER_DISPLAY_NAME " v" TAGTINKER_VERSION);
+    submenu_set_header(app->submenu, TAGTINKER_DISPLAY_NAME);
 
     submenu_add_item(app->submenu, "Live receive", MainMenuLive, main_menu_cb, app);
-    submenu_add_item(app->submenu, "Broadcast Payloads", MainMenuBroadcast, main_menu_cb, app);
-    submenu_add_item(app->submenu, "Targeted Payloads", MainMenuTargetESL, main_menu_cb, app);
-    submenu_add_item(app->submenu, "Settings", MainMenuSettings, main_menu_cb, app);
-    submenu_add_item(app->submenu, "About", MainMenuAbout, main_menu_cb, app);
+    submenu_add_item(app->submenu, "Saved tags", MainMenuTargetESL, main_menu_cb, app);
 
     submenu_set_selected_item(
         app->submenu,
