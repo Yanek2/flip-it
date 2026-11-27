@@ -28,6 +28,7 @@ typedef enum {
     TagTinkerSceneWifiSetup,
     TagTinkerSceneWifiRun,
     TagTinkerSceneCustomSize,
+    TagTinkerSceneLiveReceive,
     TagTinkerSceneCount,
 } TagTinkerScene;
 
@@ -114,3 +115,7 @@ void tagtinker_scene_wifi_run_on_exit(void* ctx);
 void tagtinker_scene_custom_size_on_enter(void* ctx);
 bool tagtinker_scene_custom_size_on_event(void* ctx, SceneManagerEvent event);
 void tagtinker_scene_custom_size_on_exit(void* ctx);
+
+void tagtinker_scene_live_receive_on_enter(void* ctx);
+bool tagtinker_scene_live_receive_on_event(void* ctx, SceneManagerEvent event);
+void tagtinker_scene_live_receive_on_exit(void* ctx);

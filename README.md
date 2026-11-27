@@ -1,3 +1,11 @@
+# flip it
+
+Phone-to-Flipper tool for IR electronic shelf labels: scan a tag's barcode and send an image to it straight from your phone's browser — no SD card.
+
+**This is a fork of [TagTinker](https://github.com/i12bp8/TagTinker) by i12bp8, licensed under GPL-3.0.** flip it adds a live browser-to-Flipper transport (Web Serial / Web Bluetooth) on top of TagTinker's ESL image pipeline and IR engine. Original TagTinker README and credits below.
+
+---
+
 # TagTinker V2.1
 
 <p align="center">
@@ -137,3 +145,11 @@ NFC tag decoding contributed by **7h30th3r0n3**.
 ## License
 
 Licensed under the **GNU General Public License v3.0** (GPL-3.0). See the [`LICENSE`](LICENSE) file for details.
+
+## Handoff (CI, 2026-11-27)
+- build.yml: added `fap-unleashed` job (Unleashed release SDK via up.unleashedflip.com index), uploads .fap artifact, attaches to Release on `v*` tags. Branch `flip-it-build` temporarily in push triggers.
+- Next: merge branch, then `git tag v2.1 && git push --tags` for a phone-downloadable release; remove branch from triggers.
+
+## Handoff (Live receive, 2026-11-27)
+- Added main-menu "Live receive" (scenes/tagtinker_scene_live_receive.c): polls `/ext/apps_data/flip_it/inbox/` for `job.txt`+`image.bmp`, flashes via existing Transmit path. Contract frozen in PROTOCOL.md.
+- Not hardware-tested (IR flash, RPC write timing). Next: browser side that writes tmp-then-rename per PROTOCOL.md.
