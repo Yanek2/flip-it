@@ -813,19 +813,19 @@ static void app_free(TagTinkerApp* app) {
     free(app);
 }
 
-static bool tagtinker_try_consume_web_job(TagTinkerApp* app) {
-    if(!app) return false;
+bool tagtinker_consume_job_file(TagTinkerApp* app, const char* job_path) {
+    if(!app || !job_path) return false;
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
     bool ok = false;
 
-    if(storage_file_open(file, TAGTINKER_WEB_JOB_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
+    if(storage_file_open(file, job_path, FSAM_READ, FSOM_OPEN_EXISTING)) {
         char buf[512];
         uint16_t read = storage_file_read(file, buf, sizeof(buf) - 1U);
         buf[read] = '\0';
         storage_file_close(file);
-        storage_common_remove(storage, TAGTINKER_WEB_JOB_PATH);
+        storage_common_remove(storage, job_path);
 
         char barcode[TAGTINKER_BC_LEN + 1] = {0};
         char image_path[TAGTINKER_IMAGE_PATH_LEN + 1] = {0};
@@ -844,6 +844,7 @@ static bool tagtinker_try_consume_web_job(TagTinkerApp* app) {
                 image_path) == 5) {
             int8_t target_index = tagtinker_ensure_target(app, barcode);
             if(target_index >= 0) {
+                snprintf(app->live_last_barcode, sizeof(app->live_last_barcode), "%s", barcode);
                 tagtinker_select_target(app, (uint8_t)target_index);
                 app->img_page = (uint8_t)page;
                 app->draw_x = 0U;
@@ -865,6 +866,10 @@ static bool tagtinker_try_consume_web_job(TagTinkerApp* app) {
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
     return ok;
+}
+
+static bool tagtinker_try_consume_web_job(TagTinkerApp* app) {
+    return tagtinker_consume_job_file(app, TAGTINKER_WEB_JOB_PATH);
 }
 
 static TagTinkerApp* app_alloc(void) {
@@ -892,6 +897,7 @@ static TagTinkerApp* app_alloc(void) {
         Storage* storage = furi_record_open(RECORD_STORAGE);
         storage_common_mkdir(storage, APP_DATA_PATH(""));
         storage_common_mkdir(storage, APP_DATA_PATH("dropped"));
+        storage_common_mkdir(storage, APP_DATA_PATH("inbox"));
         furi_record_close(RECORD_STORAGE);
     }
 

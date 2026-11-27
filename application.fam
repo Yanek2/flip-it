@@ -40,5 +40,6 @@ App(
         "scenes/tagtinker_scene_wifi_plugins.c",
         "scenes/tagtinker_scene_wifi_setup.c",
         "scenes/tagtinker_scene_wifi_run.c",
+        "scenes/tagtinker_scene_live_receive.c",
     ],
 )

@@ -212,6 +212,11 @@ struct TagTinkerApp {
     uint16_t draw_width;
     uint16_t draw_height;
     TagTinkerImageTxJob image_tx_job;
+    /* Live receive (flip it): set while the Transmit scene runs a job from the inbox */
+    bool live_mode;
+    bool live_last_valid;
+    bool live_last_ok;
+    char live_last_barcode[TAGTINKER_BC_LEN + 1];
     TagTinkerCompressionMode compression_mode;
     uint8_t data_frame_repeats;
     TagTinkerSignalMode signal_mode;
@@ -316,6 +321,10 @@ const char* tagtinker_profile_kind_label(TagTinkerTagKind kind);
 const char* tagtinker_profile_color_label(TagTinkerTagColor color);
 int8_t tagtinker_find_target_by_barcode(const TagTinkerApp* app, const char* barcode);
 int8_t tagtinker_ensure_target(TagTinkerApp* app, const char* barcode);
+
+/* Read a job file ("barcode|w|h|page|bmp_path"), delete it, and prepare
+ * app->image_tx_job. Returns true if a transmit is ready. */
+bool tagtinker_consume_job_file(TagTinkerApp* app, const char* job_path);
 bool tagtinker_find_latest_synced_image(
     const TagTinkerApp* app,
     const char* barcode,

@@ -149,3 +149,7 @@ Licensed under the **GNU General Public License v3.0** (GPL-3.0). See the [`LICE
 ## Handoff (CI, 2026-11-27)
 - build.yml: added `fap-unleashed` job (Unleashed release SDK via up.unleashedflip.com index), uploads .fap artifact, attaches to Release on `v*` tags. Branch `flip-it-build` temporarily in push triggers.
 - Next: merge branch, then `git tag v2.1 && git push --tags` for a phone-downloadable release; remove branch from triggers.
+
+## Handoff (Live receive, 2026-11-27)
+- Added main-menu "Live receive" (scenes/tagtinker_scene_live_receive.c): polls `/ext/apps_data/flip_it/inbox/` for `job.txt`+`image.bmp`, flashes via existing Transmit path. Contract frozen in PROTOCOL.md.
+- Not hardware-tested (IR flash, RPC write timing). Next: browser side that writes tmp-then-rename per PROTOCOL.md.

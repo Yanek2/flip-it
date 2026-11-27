@@ -1128,6 +1128,9 @@ bool tagtinker_scene_transmit_on_event(void* context, SceneManagerEvent event) {
             view_commit_model(app->transmit_view, true);
             return true;
         } else {
+            if(app->live_mode && scene_manager_search_and_switch_to_previous_scene(app->scene_manager, TagTinkerSceneLiveReceive)) {
+                return true;
+            }
             if(!scene_manager_search_and_switch_to_previous_scene(app->scene_manager, TagTinkerSceneTargetActions)) {
                 if(!scene_manager_search_and_switch_to_previous_scene(app->scene_manager, TagTinkerSceneAbout)) {
                     if(!scene_manager_search_and_switch_to_previous_scene(app->scene_manager, TagTinkerSceneBroadcast)) {
@@ -1158,6 +1161,19 @@ bool tagtinker_scene_transmit_on_event(void* context, SceneManagerEvent event) {
              * fine, but the user stopped it. */
             if(!cancelled) {
                 notification_message(app->notifications, ok ? &sequence_success : &sequence_error);
+            }
+            if(app->live_mode) {
+                /* Live receive: record the result, drop the consumed image, go back to listening. */
+                Storage* st = furi_record_open(RECORD_STORAGE);
+                storage_common_remove(st, APP_DATA_PATH("inbox/image.bmp"));
+                furi_record_close(RECORD_STORAGE);
+                app->live_last_valid = true;
+                app->live_last_ok = ok && !cancelled;
+                if(!app->live_last_ok && cancelled) {
+                    snprintf(app->live_last_barcode, sizeof(app->live_last_barcode), "cancelled");
+                }
+                scene_manager_search_and_switch_to_previous_scene(
+                    app->scene_manager, TagTinkerSceneLiveReceive);
             }
         }
         return true;

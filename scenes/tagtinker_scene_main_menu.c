@@ -5,6 +5,7 @@
 #include "../tagtinker_app.h"
 
 enum {
+    MainMenuLive,
     MainMenuBroadcast,
     MainMenuTargetESL,
     MainMenuSettings,
@@ -22,6 +23,7 @@ void tagtinker_scene_main_menu_on_enter(void* ctx) {
     submenu_reset(app->submenu);
     submenu_set_header(app->submenu, TAGTINKER_DISPLAY_NAME " v" TAGTINKER_VERSION);
 
+    submenu_add_item(app->submenu, "Live receive", MainMenuLive, main_menu_cb, app);
     submenu_add_item(app->submenu, "Broadcast Payloads", MainMenuBroadcast, main_menu_cb, app);
     submenu_add_item(app->submenu, "Targeted Payloads", MainMenuTargetESL, main_menu_cb, app);
     submenu_add_item(app->submenu, "Settings", MainMenuSettings, main_menu_cb, app);
@@ -41,6 +43,9 @@ bool tagtinker_scene_main_menu_on_event(void* ctx, SceneManagerEvent event) {
     scene_manager_set_scene_state(app->scene_manager, TagTinkerSceneMainMenu, event.event);
 
     switch(event.event) {
+    case MainMenuLive:
+        scene_manager_next_scene(app->scene_manager, TagTinkerSceneLiveReceive);
+        return true;
     case MainMenuBroadcast:
         scene_manager_next_scene(app->scene_manager, TagTinkerSceneBroadcastMenu);
         return true;
