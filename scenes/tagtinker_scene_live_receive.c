@@ -16,6 +16,15 @@
 #define LIVE_EVENT_DISCARD 0xF11B0002U
 
 static void live_show(TagTinkerApp* app, const char* header, const char* text);
+
+/* The IR signal is bit-banged with microsecond timing. An active Bluetooth
+ * link (the phone is connected while we receive) disturbs it, so the tag
+ * ignores the flip. Drop the radio before every flip; it is restored when the
+ * Live receive screen is shown again. */
+static void live_radio_off(TagTinkerApp* app) {
+    bt_disconnect(app->bt);
+    furi_delay_ms(400);
+}
 static uint8_t live_tick_count = 0;
 static bool live_armed = false;  /* a new job is held, waiting for the OK press */
 static bool live_replay = false; /* showing "flipped" with a flip-again button */
@@ -117,6 +126,9 @@ void tagtinker_scene_live_receive_on_enter(void* context) {
     live_replay = false;
     live_tick_count = 0;
 
+    /* Bring Bluetooth back (advertising) so the phone can connect / reconnect. */
+    bt_profile_restore_default(app->bt);
+
     Storage* storage = furi_record_open(RECORD_STORAGE);
     storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, LIVE_INBOX_DIR);
@@ -157,6 +169,7 @@ bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent even
             }
             live_have_last = true;
             app->live_mode = true;
+            live_radio_off(app);
             scene_manager_next_scene(app->scene_manager, TagTinkerSceneTransmit);
             return true;
         }
@@ -166,6 +179,7 @@ bool tagtinker_scene_live_receive_on_event(void* context, SceneManagerEvent even
             memcpy(&app->image_tx_job, &live_last_job, sizeof(live_last_job));
             app->tx_spam = false;
             app->live_mode = true;
+            live_radio_off(app);
             scene_manager_next_scene(app->scene_manager, TagTinkerSceneTransmit);
             return true;
         }
