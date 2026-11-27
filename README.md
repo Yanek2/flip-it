@@ -137,3 +137,7 @@ NFC tag decoding contributed by **7h30th3r0n3**.
 ## License
 
 Licensed under the **GNU General Public License v3.0** (GPL-3.0). See the [`LICENSE`](LICENSE) file for details.
+
+## Handoff (CI, 2026-11-27)
+- build.yml: added `fap-unleashed` job (Unleashed release SDK via up.unleashedflip.com index), uploads .fap artifact, attaches to Release on `v*` tags. Branch `flip-it-build` temporarily in push triggers.
+- Next: merge branch, then `git tag v2.1 && git push --tags` for a phone-downloadable release; remove branch from triggers.

@@ -17,7 +17,9 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    # flip-it-build: temporary so the Unleashed CI job can be verified before merge.
+    branches: [main, flip-it-build]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -94,6 +96,50 @@ jobs:
             dist/debug/*.elf
           if-no-files-found: error
           retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Unleashed firmware build - the .fap the user installs on their Flipper.
+  # ---------------------------------------------------------------------------
+  # Unleashed's update directory (https://up.unleashedflip.com/directory.json)
+  # is a ufbt-compatible index (channels development / release-candidate /
+  # release, each with an `sdk_zip` file). `sdk-channel: release` = latest
+  # stable Unleashed. Use `dev`/`rc` to follow other Unleashed channels.
+  fap-unleashed:
+    name: Flipper app (Unleashed SDK)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build FAP with ufbt (Unleashed)
+        id: build-app
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          app-dir: .
+          task: build
+          sdk-index-url: https://up.unleashedflip.com/directory.json
+          sdk-channel: release
+          sdk-hw-target: f7
+
+      - name: Upload FAP (Unleashed)
+        uses: actions/upload-artifact@v7
+        with:
+          name: tagtinker-unleashed-${{ steps.build-app.outputs.suffix }}
+          path: dist/*.fap
+          if-no-files-found: error
+          retention-days: 30
+
+      # Stable phone-downloadable link: only on v* tags.
+      - name: Attach FAP to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3.0.4
+        with:
+          files: dist/*.fap
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ---------------------------------------------------------------------------
   # Cloudflare Worker (cloud-plugins/)
