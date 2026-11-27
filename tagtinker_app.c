@@ -535,9 +535,12 @@ void tagtinker_targets_load(TagTinkerApp* app) {
                     p = sep + 1;
                 }
 
-                if(tagtinker_barcode_to_plid(fields[0], app->targets[app->target_count].plid)) {
-                    TagTinkerTarget* target = &app->targets[app->target_count];
-                    memset(target, 0, sizeof(*target));
+                /* Clear the slot FIRST, then derive the PLID. (It used to compute the
+                 * PLID and then memset the slot, wiping it: every saved tag loaded
+                 * with plid 00000000, so flips went to the wrong tag address.) */
+                TagTinkerTarget* target = &app->targets[app->target_count];
+                memset(target, 0, sizeof(*target));
+                if(tagtinker_barcode_to_plid(fields[0], target->plid)) {
                     strncpy(target->barcode, fields[0], TAGTINKER_BC_LEN);
                     target->barcode[TAGTINKER_BC_LEN] = '\0';
 
