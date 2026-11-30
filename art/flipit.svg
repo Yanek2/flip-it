@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1B5C"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient><clipPath id="c"><rect width="108" height="108" rx="24"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="108" height="108" fill="url(#g)"/>
+<rect x="24" y="30" width="60" height="44" rx="6" fill="#ECEAE2"/><rect x="29" y="35" width="50" height="34" rx="3" fill="#F7F5EE"/>
+<rect x="33" y="40" width="20" height="5" rx="1" fill="#1D1D1D"/><text x="75" y="64" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="900" fill="#D7263D" text-anchor="end">FLIP</text>
+<g fill="#1D1D1D"><rect x="33" y="52" width="2" height="12"/><rect x="36" y="52" width="1" height="12"/><rect x="38.5" y="52" width="2.5" height="12"/><rect x="42.5" y="52" width="1" height="12"/><rect x="45" y="52" width="2" height="12"/></g>
+<path d="M30 22 a30 30 0 0 1 48 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M80 14 l-1 10 -9-3z" fill="#fff"/>
+<path d="M78 84 a30 30 0 0 1 -48 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M28 92 l1 -10 9 3z" fill="#fff"/></g></svg>

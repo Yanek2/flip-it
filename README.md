@@ -1,8 +1,31 @@
+<p align="center"><img src="art/banner.png" alt="flip it: flip e-ink shelf tags from your phone through a Flipper Zero"></p>
+
+<p align="center">
+  <a href="https://yanek2.github.io/flip-it/"><img src="https://img.shields.io/badge/open-phone%20page-7C5CFF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open the phone page"></a>
+  <img src="https://img.shields.io/badge/Flipper%20Zero-app-1d1d1d?style=for-the-badge" alt="Flipper Zero app">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-D7263D?style=for-the-badge" alt="GPL-3.0">
+</p>
+
 # flip it
 
 Phone-to-Flipper tool for IR electronic shelf labels: scan a tag's barcode and send an image to it straight from your phone's browser — no SD card.
 
-**This is a fork of [TagTinker](https://github.com/i12bp8/TagTinker) by i12bp8, licensed under GPL-3.0.** flip it adds a live browser-to-Flipper transport (Web Serial / Web Bluetooth) on top of TagTinker's ESL image pipeline and IR engine. Original TagTinker README and credits below.
+<table>
+<tr>
+<td align="center" width="50%"><img src="art/phone-image.png" width="260" alt="Pick an image and see it dithered for the tag"></td>
+<td align="center" width="50%"><img src="art/phone-send.png" width="260" alt="Tune the image and send it via USB or Bluetooth"></td>
+</tr>
+<tr><td align="center"><sub>Pick an image → see it dithered for your tag</sub></td><td align="center"><sub>Tune it → send via USB or Bluetooth</sub></td></tr>
+</table>
+
+### How it works
+
+1. On the Flipper open **flip it → Live receive**.
+2. Open the [phone page](https://yanek2.github.io/flip-it/): **Scan** the tag barcode, then take a photo or choose an image.
+3. Hit **Send via USB** (or **Bluetooth**), then press **OK** on the Flipper and the tag flips.
+
+> [!NOTE]
+> **This is a fork of [TagTinker](https://github.com/i12bp8/TagTinker) by i12bp8, licensed under GPL-3.0.** flip it adds a live browser-to-Flipper transport (Web Serial / Web Bluetooth) on top of TagTinker's ESL image pipeline and IR engine. Original TagTinker README and credits below.
 
 ---
 
